@@ -1,0 +1,12 @@
+{% set bike = entity.instance.bike %}
+{% if bike %}
+    <div class="fw-bold">
+        <a href="{{ ea_url().setController('App\\Controller\\Admin\\BikeCrudController').setAction('detail').setEntityId(bike.id) }}">
+            {{ bike.make.label }} {{ bike.model }}
+        </a>
+        <span class="badge bg-light text-dark">{{ bike.year }}</span>
+    </div>
+    <div class="small"><span class="badge bg-secondary text-white">MOTO {{ bike.plate }}</span></div>
+{% else %}
+    <span class="text-muted">—</span>
+{% endif %}

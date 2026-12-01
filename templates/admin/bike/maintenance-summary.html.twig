@@ -27,6 +27,7 @@
                     <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_maintenance_invoice', {id: m.id}) }}">
                         <i class="fa fa-file-pdf"></i> PDF
                     </a>
+                    {% include 'admin/maintenance/delete-button.html.twig' with {m: m, redirect: app.request.requestUri} only %}
                 </td>
             </tr>
         {% endfor %}

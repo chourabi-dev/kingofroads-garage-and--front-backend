@@ -1,0 +1,9 @@
+{# params: m (Maintenance), redirect (local url to come back to) #}
+<form method="post" action="{{ path('app_maintenance_remove', {id: m.id}) }}" class="d-inline"
+      onsubmit="return confirm('Delete maintenance {{ m.invoiceNumber }}? This cannot be undone.');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete_maintenance_' ~ m.id) }}">
+    <input type="hidden" name="redirect" value="{{ redirect }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete maintenance">
+        <i class="fa fa-trash"></i> Delete
+    </button>
+</form>

@@ -37,6 +37,10 @@ class Maintenance
     #[ORM\Column]
     private ?float $odometer = null;
 
+    /** Sequential invoice number inside the year (1, 2, 3...). Kept gapless by App\Service\MaintenanceNumbering. */
+    #[ORM\Column(nullable: true)]
+    private ?int $invoiceSeq = null;
+
     public function __construct()
     {
         $this->lines = new ArrayCollection();
@@ -125,7 +129,19 @@ class Maintenance
 
     public function getInvoiceNumber(): string
     {
-        return sprintf('INV-%s-%05d', $this->createdAt?->format('Y') ?? date('Y'), $this->id ?? 0);
+        return sprintf('INV-%s-%05d', $this->createdAt?->format('Y') ?? date('Y'), $this->invoiceSeq ?? $this->id ?? 0);
+    }
+
+    public function getInvoiceSeq(): ?int
+    {
+        return $this->invoiceSeq;
+    }
+
+    public function setInvoiceSeq(?int $invoiceSeq): static
+    {
+        $this->invoiceSeq = $invoiceSeq;
+
+        return $this;
     }
 
     public function getOdometer(): ?float

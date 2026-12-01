@@ -315,6 +315,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Brands', 'fas fa-list', Brand::class);
         yield MenuItem::linkToCrud('Clients', 'fas fa-users', Client::class); 
         yield MenuItem::linkToCrud('Bikes', 'fa fa-motorcycle', Bike::class); 
+        yield MenuItem::linkToCrud('Maintenance history', 'fa fa-clipboard-list', Maintenance::class);
         yield MenuItem::linkToCrud('Maintenance actions', 'fas fa-wrench', MaintenanceAction::class);
         
         

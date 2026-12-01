@@ -6,6 +6,7 @@ use App\Entity\Bike;
 use App\Entity\Maintenance;
 use App\Form\MaintenanceType; 
 use App\Repository\BikeRepository;
+use App\Service\MaintenanceNumbering;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -27,7 +28,8 @@ class BikeCrudController extends AbstractCrudController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AdminUrlGenerator $adminUrlGenerator,
-        private readonly BikeRepository $bikeReportRepository
+        private readonly BikeRepository $bikeReportRepository,
+        private readonly MaintenanceNumbering $numbering
     ) {
     }
 
@@ -123,6 +125,7 @@ class BikeCrudController extends AbstractCrudController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $bike->addMaintenance($maintenance);
+            $this->numbering->assign($maintenance);
 
             // UPDATE BIKE ODO
             $bike->setMileage($maintenance->getOdometer());

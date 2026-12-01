@@ -1,0 +1,7 @@
+{% set c = entity.instance.bike ? entity.instance.bike.client : null %}
+{% if c %}
+    <div class="fw-bold">{{ c.fullname }}</div>
+    <div class="small text-muted">Tel: {{ c.phone }}</div>
+{% else %}
+    <span class="text-muted">—</span>
+{% endif %}

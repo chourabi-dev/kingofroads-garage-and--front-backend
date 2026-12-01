@@ -1,0 +1,4 @@
+{% set m = entity.instance %}
+<div class="small">
+    {% for line in m.lines %}{{ line.quantity }}× {{ line.label }}{{ not loop.last ? ', ' : '' }}{% endfor %}
+</div>
