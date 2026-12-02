@@ -59,6 +59,15 @@ class Bike
     #[ORM\OrderBy(['createdAt' => 'DESC'])]
     private Collection $maintenances;
 
+    /**
+     * The bike's work sheet: what the mechanic did, whether it is invoiced yet or not.
+     *
+     * @var Collection<int, WorkLog>
+     */
+    #[ORM\OneToMany(targetEntity: WorkLog::class, mappedBy: 'bike', cascade: ['remove'])]
+    #[ORM\OrderBy(['performedAt' => 'DESC', 'id' => 'DESC'])]
+    private Collection $workLogs;
+
     public function __construct()
     {
         $this->uniqueID = uniqid();
@@ -66,6 +75,7 @@ class Bike
         
         $this->bikeReports = new ArrayCollection();
         $this->maintenances = new ArrayCollection();
+        $this->workLogs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -246,6 +256,48 @@ class Bike
         if ($this->maintenances->removeElement($maintenance)) {
             if ($maintenance->getBike() === $this) {
                 $maintenance->setBike(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, WorkLog>
+     */
+    public function getWorkLogs(): Collection
+    {
+        return $this->workLogs;
+    }
+
+    /**
+     * Work entries not on any invoice yet, in the order the work was done.
+     *
+     * @return WorkLog[]
+     */
+    public function getPendingWorkLogs(): array
+    {
+        $pending = $this->workLogs->filter(fn (WorkLog $w) => !$w->isInvoiced())->toArray();
+        usort($pending, fn (WorkLog $a, WorkLog $b) => [$a->getPerformedAt(), $a->getId()] <=> [$b->getPerformedAt(), $b->getId()]);
+
+        return $pending;
+    }
+
+    public function addWorkLog(WorkLog $workLog): static
+    {
+        if (!$this->workLogs->contains($workLog)) {
+            $this->workLogs->add($workLog);
+            $workLog->setBike($this);
+        }
+
+        return $this;
+    }
+
+    public function removeWorkLog(WorkLog $workLog): static
+    {
+        if ($this->workLogs->removeElement($workLog)) {
+            if ($workLog->getBike() === $this) {
+                $workLog->setBike(null);
             }
         }
 

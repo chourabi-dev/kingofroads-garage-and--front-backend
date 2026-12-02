@@ -26,6 +26,13 @@
                 <span class="badge bg-info text-dark">
                     {{ bike.bikeReports|length }} reports
                 </span>
+
+                {% set pendingWork = bike.pendingWorkLogs|length %}
+                {% if pendingWork > 0 %}
+                    <span class="badge bg-warning text-dark" title="Work done, not invoiced yet">
+                        {{ pendingWork }} to invoice
+                    </span>
+                {% endif %}
             </div>
 
             <div class="small text-muted mt-1">

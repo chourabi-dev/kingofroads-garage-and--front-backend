@@ -41,9 +41,20 @@ class Maintenance
     #[ORM\Column(nullable: true)]
     private ?int $invoiceSeq = null;
 
+    /**
+     * Work-sheet entries that were put on this invoice. Deleting the invoice does not delete them,
+     * they simply become "pending" again (ON DELETE SET NULL on work_log.maintenance_id).
+     *
+     * @var Collection<int, WorkLog>
+     */
+    #[ORM\OneToMany(targetEntity: WorkLog::class, mappedBy: 'maintenance')]
+    #[ORM\OrderBy(['performedAt' => 'ASC', 'id' => 'ASC'])]
+    private Collection $workLogs;
+
     public function __construct()
     {
         $this->lines = new ArrayCollection();
+        $this->workLogs = new ArrayCollection();
         $this->createdAt = new \DateTime();
     }
 
@@ -152,6 +163,35 @@ class Maintenance
     public function setOdometer(float $odometer): static
     {
         $this->odometer = $odometer;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, WorkLog>
+     */
+    public function getWorkLogs(): Collection
+    {
+        return $this->workLogs;
+    }
+
+    public function addWorkLog(WorkLog $workLog): static
+    {
+        if (!$this->workLogs->contains($workLog)) {
+            $this->workLogs->add($workLog);
+            $workLog->setMaintenance($this);
+        }
+
+        return $this;
+    }
+
+    public function removeWorkLog(WorkLog $workLog): static
+    {
+        if ($this->workLogs->removeElement($workLog)) {
+            if ($workLog->getMaintenance() === $this) {
+                $workLog->setMaintenance(null);
+            }
+        }
 
         return $this;
     }

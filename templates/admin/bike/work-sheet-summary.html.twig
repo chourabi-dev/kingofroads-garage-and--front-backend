@@ -1,0 +1,24 @@
+{# Bike detail page: work done on the bike that is not invoiced yet #}
+{% set bike = entity.instance %}
+{% set pending = bike.pendingWorkLogs %}
+
+<div class="mb-2">
+    <a class="btn btn-sm btn-outline-primary"
+       href="{{ ea_url().setController('App\\Controller\\Admin\\BikeCrudController').setAction('workSheet').setEntityId(bike.id) }}">
+        <i class="fa fa-clipboard-list"></i> Open work sheet
+    </a>
+</div>
+
+{% if pending is empty %}
+    <span class="text-muted">Nothing waiting to be invoiced.</span>
+{% else %}
+    <ul class="list-unstyled mb-0">
+        {% for log in pending %}
+            <li class="mb-2">
+                <span class="small text-muted">{{ log.performedAt|date('d/m/Y') }}</span>
+                — {{ log.description|nl2br }}
+                {% if log.parts %}<div class="small"><span class="badge bg-info text-dark">Parts</span> {{ log.parts|nl2br }}</div>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

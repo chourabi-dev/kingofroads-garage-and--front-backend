@@ -1,0 +1,132 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% macro delete_form(log, redirect) %}
+    <form method="post" action="{{ path('app_work_log_remove', {id: log.id}) }}" class="d-inline"
+          onsubmit="return confirm('Delete this work entry? This cannot be undone.');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete_work_log_' ~ log.id) }}">
+        <input type="hidden" name="redirect" value="{{ redirect }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete entry"><i class="fa fa-trash"></i></button>
+    </form>
+{% endmacro %}
+
+{% block content_title %}Work sheet — {{ bike.make.label }} {{ bike.model }} ({{ bike.plate }}){% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ detail_url }}"><i class="fa fa-arrow-left"></i> Bike details</a>
+    {% if pending is not empty %}
+        <a class="btn btn-primary" href="{{ add_maintenance_url }}"><i class="fa fa-file-invoice"></i> Create invoice ({{ pending|length }})</a>
+    {% endif %}
+{% endblock %}
+
+{% block main %}
+    {% import _self as m %}
+    <div class="row g-4">
+
+        {# ---------- Add / edit an entry ---------- #}
+        <div class="col-12 col-xl-4">
+            <div class="card">
+                <div class="card-header">
+                    <strong><i class="fa {{ editing ? 'fa-pen' : 'fa-plus' }}"></i> {{ editing ? 'Edit entry' : 'Add work done' }}</strong>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                    {{ form_errors(form) }}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="{{ form.description.vars.id }}">What did you do?</label>
+                        {{ form_widget(form.description) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="{{ form.parts.vars.id }}">Parts / products used <span class="text-muted fw-normal">(optional)</span></label>
+                        {{ form_widget(form.parts) }}
+                        {{ form_errors(form.parts) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="{{ form.performedAt.vars.id }}">Date</label>
+                        {{ form_widget(form.performedAt) }}
+                        {{ form_errors(form.performedAt) }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {{ form_widget(form.save) }}
+                        {% if editing %}
+                            <a class="btn btn-secondary" href="{{ sheet_url }}">Cancel</a>
+                        {% endif %}
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+
+            {# ---------- Pending (not invoiced yet) ---------- #}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong><i class="fa fa-screwdriver-wrench"></i> Done, not invoiced yet</strong>
+                    <span class="badge bg-warning text-dark">{{ pending|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if pending is empty %}
+                        <p class="text-muted p-3 mb-0">Nothing waiting to be invoiced. Add what you do on the bike using the form.</p>
+                    {% else %}
+                        <ul class="list-group list-group-flush">
+                            {% for log in pending %}
+                                <li class="list-group-item {{ editing and form.vars.value.id == log.id ? 'bg-light' : '' }}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="small text-muted mb-1">{{ log.performedAt|date('d/m/Y H:i') }}</div>
+                                            <div>{{ log.description|nl2br }}</div>
+                                            {% if log.parts %}
+                                                <div class="small mt-1"><span class="badge bg-info text-dark">Parts</span> {{ log.parts|nl2br }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-nowrap">
+                                            <a class="btn btn-sm btn-outline-secondary" href="{{ edit_urls[log.id] }}" title="Edit entry"><i class="fa fa-pen"></i></a>
+                                            {{ m.delete_form(log, app.request.requestUri) }}
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ---------- Already invoiced ---------- #}
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong><i class="fa fa-file-invoice"></i> Already invoiced</strong>
+                    <span class="badge bg-secondary">{{ invoiced|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if invoiced is empty %}
+                        <p class="text-muted p-3 mb-0">Nothing invoiced yet.</p>
+                    {% else %}
+                        <ul class="list-group list-group-flush">
+                            {% for log in invoiced %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="small text-muted mb-1">{{ log.performedAt|date('d/m/Y H:i') }}</div>
+                                            <div>{{ log.description|nl2br }}</div>
+                                            {% if log.parts %}
+                                                <div class="small mt-1"><span class="badge bg-info text-dark">Parts</span> {{ log.parts|nl2br }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <a class="badge bg-success text-decoration-none" href="{{ path('admin_maintenance_invoice', {id: log.maintenance.id}) }}" target="_blank">
+                                            {{ log.maintenance.invoiceNumber }}
+                                        </a>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

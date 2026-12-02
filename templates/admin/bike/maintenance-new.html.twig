@@ -44,6 +44,48 @@
 {% block main %}
     {% import _self as m %}
     {{ form_start(form) }}
+
+    {# ---------- Work done on this bike, not invoiced yet (from the bike's work sheet) ---------- #}
+    <div class="card mb-3 border-warning">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong><i class="fa fa-clipboard-list"></i> Work done on this bike — not invoiced yet</strong>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ work_sheet_url }}" target="_blank" rel="noopener"><i class="fa fa-up-right-from-square"></i> Work sheet</a>
+        </div>
+        <div class="card-body">
+            {% if pending_work is empty %}
+                <p class="text-muted mb-0">Nothing recorded in the work sheet for this bike. You can still build the invoice below.</p>
+            {% else %}
+                <p class="small text-muted mb-2">
+                    Use this as a reminder to fill in the actions &amp; products below. Ticked entries are marked as invoiced when you save.
+                    Untick what should stay on the sheet for a later invoice.
+                </p>
+                <ul class="list-group mb-3" id="work-pending">
+                    {% for child in form.workLogs %}
+                        {% set log = pending_work[child.vars.value] ?? null %}
+                        {% if log %}
+                            <li class="list-group-item">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input work-check"
+                                           id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" value="{{ child.vars.value }}"
+                                           data-text="{{ (log.description ~ (log.parts ? ' (' ~ log.parts ~ ')' : ''))|e('html_attr') }}"
+                                           {{ child.vars.checked ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100" for="{{ child.vars.id }}">
+                                        <span class="small text-muted">{{ log.performedAt|date('d/m/Y') }}</span>
+                                        — {{ log.description|nl2br }}
+                                        {% if log.parts %}<div class="small"><span class="badge bg-info text-dark">Parts</span> {{ log.parts|nl2br }}</div>{% endif %}
+                                    </label>
+                                </div>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                <button type="button" id="work-to-note" class="btn btn-sm btn-outline-primary"><i class="fa fa-arrow-down"></i> Add ticked work to the note</button>
+            {% endif %}
+            {% do form.workLogs.setRendered %}
+            {{ form_errors(form.workLogs) }}
+        </div>
+    </div>
+
     <div class="card mb-3">
         <div class="card-body">
             {{ form_errors(form) }}
@@ -96,6 +138,21 @@
         (function () {
             const container = document.getElementById('lines');
             const grand = document.getElementById('grand-total');
+
+            // "Add ticked work to the note": appends the ticked work-sheet entries to the note (no duplicates).
+            const toNote = document.getElementById('work-to-note');
+            if (toNote) {
+                toNote.addEventListener('click', function () {
+                    const note = document.getElementById('{{ form.note.vars.id }}');
+                    const lines = [];
+                    document.querySelectorAll('.work-check:checked').forEach(function (box) {
+                        const text = box.dataset.text.replace(/\s*\n\s*/g, ' · ').trim();
+                        if (text && note.value.indexOf('- ' + text) === -1) { lines.push('- ' + text); }
+                    });
+                    if (lines.length === 0) { return; }
+                    note.value = (note.value.trim() ? note.value.replace(/\s+$/, '') + '\n' : '') + lines.join('\n');
+                });
+            }
 
             function recompute() {
                 let total = 0;
